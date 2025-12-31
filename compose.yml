@@ -21,7 +21,7 @@ services:
     #   - /home/dolibarr_mariadb:/var/lib/mysql
 
   web:
-    image: dolibarr/dolibarr:19
+    image: dolibarr/dolibarr:22
     # see : https://github.com/Dolibarr/dolibarr-docker?tab=readme-ov-file#environment-variables-summary
     environment:
       # DOLI_INSTALL_AUTO: "1"
