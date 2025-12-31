@@ -1,0 +1,53 @@
+services:
+  phpmyadmin:
+    image: phpmyadmin:5.2.1 # As of 12/2025, version in Synology
+    restart: always
+    ports:
+      - 8081:80
+    environment:
+      PMA_PASSWORD: root
+      PMA_USER: root
+      PMA_HOST: mariadb
+
+  mariadb:
+    image: mariadb:10.11.6 # As of 12/2025, version in Synology
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: doli
+      MYSQL_USER: dolidbuser
+      MYSQL_PASSWORD: dolidbpass
+
+    # volumes:
+    #   - /home/dolibarr_mariadb:/var/lib/mysql
+
+  web:
+    image: dolibarr/dolibarr:19
+    # see : https://github.com/Dolibarr/dolibarr-docker?tab=readme-ov-file#environment-variables-summary
+    environment:
+      # DOLI_INSTALL_AUTO: "1"
+      # DOLI_INIT_DEMO: "1"
+      DOLI_INSTALL_AUTO: "0"
+      DOLI_INIT_DEMO: "0"
+      DOLI_DB_HOST: mariadb
+      DOLI_DB_NAME: doli
+      DOLI_DB_USER: dolidbuser
+      DOLI_DB_PASSWORD: dolidbpass
+      DOLI_DB_SSL: "false"
+      DOLI_URL_ROOT: http://0.0.0.0
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: admin
+      DOLI_CRON: "0"
+      DOLI_COMPANY_NAME: Chanchinvest
+      DOLI_COMPANY_COUNTRYCODE: FR
+      PHP_INI_DATE_TIMEZONE: Europe/Paris
+      # Run "id -u" and "id -g" on your host to get your user and group IDs
+      WWW_USER_ID: 501
+      WWW_GROUP_ID: 20
+
+    ports:
+      - "8080:80"
+    links:
+      - mariadb
+    volumes:
+      - ./dolibarr_documents:/var/www/documents
+      - ./dolibarr_custom:/var/www/html/custom
